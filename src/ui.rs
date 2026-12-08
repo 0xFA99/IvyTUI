@@ -1,6 +1,6 @@
 use ratatui::{
     buffer::Buffer,
-    layout::{Constraint, Layout, Rect},
+    layout::{Constraint, Layout, Position, Rect},
     style::{Color, Stylize},
     symbols::border,
     text::Line,
@@ -32,56 +32,44 @@ impl Widget for &App
         ])
         .areas(chat_area);
 
-        render_header(header_area, buf);
-        render_sidebar(sidebar_area, buf);
+        render_header(header_area, buf, self.mouse_pos);
+        render_sidebar(sidebar_area, buf, self.mouse_pos);
         render_history(self, history_area, buf);
-        render_input(input_area, buf);
+        render_input(input_area, buf, self.mouse_pos);
         render_footer(footer_area, buf);
     }
 }
 
-fn render_header(area: Rect, buf: &mut Buffer)
+fn render_header(area: Rect, buf: &mut Buffer, mouse_pos: Option<Position>)
 {
-    let block = Block::bordered()
-        .title(" IvyTUI ".bold())
-        .border_set(border::ROUNDED);
+    let block = hover_block(" IvyUI ".bold(), area, mouse_pos, None);
 
-    Paragraph::new("Model: qwen2.5 | Homeserver: Ready")
+    Paragraph::new(" ")
         .block(block)
         .render(area, buf);
 }
 
-fn render_sidebar(area: Rect, buf: &mut Buffer)
+fn render_sidebar(area: Rect, buf: &mut Buffer, mouse_pos: Option<Position>)
 {
-    let block = Block::bordered()
-        .title(" Sessions ")
-        .border_set(border::ROUNDED);
+    let block = hover_block(" Sessions ", area, mouse_pos, None);
 
-    Paragraph::new("> Belajar Rust\n  Debug Docket")
+    Paragraph::new(" ")
         .block(block)
         .render(area, buf);
 }
 
 fn render_history(app: &App, area: Rect, buf: &mut Buffer)
 {
-    let block = Block::bordered()
-        .title(" Chat ")
-        .border_set(border::ROUNDED);
-
-    let text = format!("Counter / Placeholder chat: {}", app.counter);
-    Paragraph::new(text)
+    let block = hover_block(" Chat ", area, app.mouse_pos, None);
+    Paragraph::new(" ")
         .block(block)
         .render(area, buf);
 }
 
-fn render_input(area: Rect, buf: &mut Buffer)
+fn render_input(area: Rect, buf: &mut Buffer, mouse_pos: Option<Position>)
 {
-    let block = Block::bordered()
-        .title(" Prompt ")
-        .border_style(Color::Cyan)
-        .border_set(border::ROUNDED);
-
-    Paragraph::new("> Ketik pesan di sini...")
+    let block = hover_block(" Prompt ", area, mouse_pos, Some(Color::Cyan));
+    Paragraph::new("> ")
         .block(block)
         .render(area, buf);
 }
@@ -95,4 +83,26 @@ fn render_footer(area: Rect, buf: &mut Buffer)
         "Keluar".into()
     ]);
     Paragraph::new(help).render(area, buf);
+}
+
+fn hover_block<'a> (
+    title: impl Into<Line<'a>>,
+    area: Rect,
+    mouse_pos: Option<Position>,
+    default_color: Option<Color>
+) -> Block<'a>
+{
+    let is_hovered = mouse_pos.is_some_and(|pos| area.contains(pos));
+
+    let mut block = Block::bordered()
+        .title(title)
+        .border_set(border::ROUNDED);
+
+    if is_hovered {
+        block = block.border_style(Color::Blue);
+    } else if let Some(color) = default_color {
+        block = block.border_style(color);
+    }
+
+    block
 }
