@@ -25,9 +25,10 @@ fn handle_key_event(app: &mut App, key_event: KeyEvent)
 {
     match key_event.code
     {
-        KeyCode::Char('q') => app.exit(),
-        KeyCode::Left => app.decrement_counter(),
-        KeyCode::Right => app.increment_counter(),
+        KeyCode::Esc => app.exit(),
+        KeyCode::Char(c) => app.push_char(c),
+        KeyCode::Backspace => app.pop_char(),
+        KeyCode::Enter => app.submit_input(),
         _ => {}
     }
 }

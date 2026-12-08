@@ -35,7 +35,7 @@ impl Widget for &App
         render_header(header_area, buf, self.mouse_pos);
         render_sidebar(sidebar_area, buf, self.mouse_pos);
         render_history(self, history_area, buf);
-        render_input(input_area, buf, self.mouse_pos);
+        render_input(self, input_area, buf);
         render_footer(footer_area, buf);
     }
 }
@@ -66,10 +66,16 @@ fn render_history(app: &App, area: Rect, buf: &mut Buffer)
         .render(area, buf);
 }
 
-fn render_input(area: Rect, buf: &mut Buffer, mouse_pos: Option<Position>)
+fn render_input(app: &App, area: Rect, buf: &mut Buffer)
 {
-    let block = hover_block(" Prompt ", area, mouse_pos, Some(Color::Cyan));
-    Paragraph::new("> ")
+    let block = hover_block(" Prompt ", area, app.mouse_pos, Some(Color::Cyan));
+    let text = if app.input.is_empty() {
+        "> ".to_string()
+    } else {
+        format!("> {}_", app.input)
+    };
+
+    Paragraph::new(text)
         .block(block)
         .render(area, buf);
 }
@@ -77,9 +83,7 @@ fn render_input(area: Rect, buf: &mut Buffer, mouse_pos: Option<Position>)
 fn render_footer(area: Rect, buf: &mut Buffer)
 {
     let help = Line::from(vec![
-        " [Tab] ".blue().bold(),
-        "Pindah Panel  ".into(),
-        "[q] ".blue().bold(),
+        "[Esc] ".blue().bold(),
         "Keluar".into()
     ]);
     Paragraph::new(help).render(area, buf);
